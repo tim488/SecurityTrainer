@@ -1,4 +1,5 @@
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.Bfla;
 
@@ -8,21 +9,25 @@ public sealed partial class BflaMission
 {
     public Text Title => new("Bridge Access", "Zutritt zur Brücke");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47322.1;
+
     public MissionStory Story => new(
         Act: 1,
         Order: 2,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47322.1. At 0300 hours the complete crew roster went out
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. At 0300 hours the complete crew roster went out
                 on all subspace frequencies: names, quarters, duty shifts. The signal came from
                 inside the ship, and nobody sent it. Only senior officers can export the roster,
                 and their consoles were idle all night. Mr. Barclay assures me that nobody else
                 even sees the admin menu. I have asked Mr. Crusher to find out how it happened
                 anyway.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47322.1. Um drei Uhr nachts ging die komplette Crewliste
-                über alle Subraumfrequenzen hinaus, mit Namen, Quartieren und Dienstzeiten. Das Signal kam
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Um drei Uhr nachts ging die komplette Crewliste
+                über alle Subraumfrequenzen raus, mit Namen, Quartieren und Dienstzeiten. Das Signal kam
                 von Bord, aber abgeschickt hat es niemand. Exportieren können die Liste nur die
                 Führungsoffiziere, und deren Konsolen waren die ganze Nacht unbenutzt. Mr. Barclay versichert
                 mir, dass alle anderen das Admin-Menü gar nicht erst zu sehen bekommen. Ich habe Mr. Crusher

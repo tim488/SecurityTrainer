@@ -153,6 +153,7 @@ button.danger { background: var(--red); }
 a.side-block:hover { filter: brightness(1.12); }
 .side-label { font-weight: 600; font-size: 1rem; text-align: right; line-height: 1.1; }
 .side-no { font-size: 0.8rem; opacity: 0.75; }
+.side-block[title] { cursor: help; }
 .side-label.stardate { font-size: 1.25rem; font-weight: 400; letter-spacing: 0.08em; }
 .side-orange { background: var(--orange); }
 .side-peach { background: var(--peach); }
@@ -282,6 +283,14 @@ details.story:not([open]) { padding-bottom: 0.5rem; }
 .story-hint button { margin-bottom: 0.25rem; }
 
 /* Request console */
+/* Endpoints in the mission text: click to load them into the console. Looks like code, reads as a link. */
+button.endpoint {
+    font: inherit; text-transform: none; letter-spacing: normal; text-align: left;
+    color: var(--info); background: none; padding: 0; border-radius: 4px;
+    text-decoration: underline dotted; text-underline-offset: 0.2em;
+}
+button.endpoint code { color: inherit; }
+button.endpoint:hover:not(:disabled) { filter: none; text-decoration-style: solid; }
 .console-line { display: flex; gap: 0.5rem; }
 .console-path { flex: 1; min-width: 0; }
 /* Narrow windows: method and Send on one line, the path gets a full line below. */

@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.BlazorXss;
 
@@ -11,19 +12,23 @@ public sealed partial class BlazorXssMission
 {
     public Text Title => new("Subspace Message", "Subraumnachricht");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47334.4;
+
     public MissionStory Story => new(
         Act: 3,
         Order: 5,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47334.4. Lore has stopped hiding. He moderates the Ten Forward
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. Lore has stopped hiding. He moderates the Ten Forward
                 comment board and reads every comment the crew writes, as he likes to remind us. Mr. Data
                 believes Lore's moderator session will tell us where in the core he is hiding. Mr. Crusher
                 has proposed a trap: a comment that Lore will read himself. I have approved it. Mr. Crusher,
                 the bridge is yours. Figuratively.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47334.4. Lore versteckt sich nicht mehr. Er moderiert das
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Lore versteckt sich nicht mehr. Er moderiert das
                 Kommentarbrett von Zehn Vorne und liest jeden Kommentar der Crew, woran er uns gern erinnert.
                 Mr. Data glaubt, dass Lores Moderator-Sitzung verrät, wo im Hauptcomputer er sich versteckt.
                 Mr. Crusher hat eine Falle vorgeschlagen: einen Kommentar, den Lore selbst lesen wird. Ich habe

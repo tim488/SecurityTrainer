@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.SqlInjection;
 
@@ -11,19 +12,23 @@ public sealed partial class SqlInjectionMission
 {
     public Text Title => new("Classified Manifest", "Das geheime Frachtmanifest");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47323.6;
+
     public MissionStory Story => new(
         Act: 1,
         Order: 3,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47323.6. The roster leak has been contained, but Ten Forward
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. The roster leak has been contained, but Ten Forward
                 has a new favourite subject: a classified prototype in our cargo hold. Nobody can say
                 what it is, yet everyone seems to know it is there. The cargo manifest leaves
                 classified items out of every crew search. Someone has looked anyway. I have asked
                 Mr. Crusher to find out how, and what exactly the crew is talking about.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47323.6. Das Leck in der Crewliste ist gestopft, aber in
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Das Leck in der Crewliste ist gestopft, aber in
                 Zehn Vorne gibt es ein neues Lieblingsthema: einen geheimen Prototyp in unserem Frachtraum.
                 Keiner weiß, was es ist, aber alle wissen, dass es ihn gibt. Das Frachtmanifest blendet
                 geheime Posten bei jeder Suche der Crew aus. Trotzdem hat jemand hineingesehen. Ich habe

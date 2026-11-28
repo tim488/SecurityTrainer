@@ -1,3 +1,4 @@
+@using Trainer.Web.Core.Story
 @inherits ProgressAwareComponent
 
 <div class="quiz">
@@ -34,11 +35,19 @@
         <div class="mission-done">
             <p class="success">@L("Mission completed.", "Mission abgeschlossen.")</p>
             <div class="mission-done-actions">
-                @if (NextMission is { } next && !ReferenceEquals(next, Mission))
+                @* The end of an act (and the finale) is told on the overview: send the player there first, not straight on. *@
+                @if (SceneReached is { } scene)
                 {
-                    <a class="button primary" href="@($"missions/{next.Slug}")">@L("Next mission", "Nächste Mission"): @next.Story.Act.@next.Story.Order @L(next.Title)</a>
+                    <a class="button primary" href="@($"/#{scene.Key}")">@scene.Label</a>
                 }
-                <a class="button" href="/">@L("Back to the missions", "Zurück zu den Missionen")</a>
+                else
+                {
+                    @if (NextMission is { } next && !ReferenceEquals(next, Mission))
+                    {
+                        <a class="button primary" href="@($"missions/{next.Slug}")">@L("Next mission", "Nächste Mission"): @next.Story.Act.@next.Story.Order @L(next.Title)</a>
+                    }
+                    <a class="button" href="/">@L("Back to the missions", "Zurück zu den Missionen")</a>
+                }
             </div>
         </div>
     }
@@ -52,6 +61,23 @@
     private string? _selected;
 
     private bool Solved => Progress.Get(Mission.Slug).FixAnsweredCorrectly;
+
+    /// <summary>The story scene this mission completes, if any: the finale, or the end of its act. Keys match the overview's anchors.</summary>
+    private (string Key, string Label)? SceneReached
+    {
+        get
+        {
+            var missions = Registry.Missions;
+            Func<string, bool> completed = slug => Progress.Get(slug).IsCompleted;
+            if (Acts.Finale is not null && missions.All(m => completed(m.Slug)))
+                return ("finale", L("Read the finale", "Zum Finale"));
+            // Only while that ending is the newest scene: a replayed mission from an earlier act just goes on.
+            if (Acts.Find(Mission.Story.Act) is { Ending: not null } act && StoryProgress.IsActFinished(missions, completed, Mission)
+                && NextMission?.Story.Act == act.Number + 1)
+                return ($"act-{act.Number}", L($"Read the end of act {act.Number}", $"Zum Ende des {act.Number}. Akts"));
+            return null;
+        }
+    }
 
     protected override void OnInitialized()
     {

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.MassAssignment;
 
@@ -9,19 +10,23 @@ public sealed partial class MassAssignmentMission
 {
     public Text Title => new("Field Promotion", "Beförderung im Feld");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47324.8;
+
     public MissionStory Story => new(
         Act: 2,
         Order: 1,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47324.8. Since Lore's appearance, the crew database lists an
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. Since Lore's appearance, the crew database lists an
                 Admiral L. Soong among my crew. No such officer exists, yet he has admin rights and
                 access to Starfleet Command channels. The records say he was not created. He was
                 promoted, from an ordinary crew account, through the profile page every crew member
                 uses. I have asked Mr. Crusher to take a closer look at his own profile page.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47324.8. Seit Lores Auftritt führt die Crew-Datenbank einen
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Seit Lores Auftritt führt die Crew-Datenbank einen
                 Admiral L. Soong in meiner Besatzung. Einen solchen Offizier gibt es nicht, und trotzdem hat
                 er Admin-Rechte und Zugriff auf die Kanäle des Sternenflottenkommandos. Laut Protokoll wurde
                 er nicht angelegt, sondern befördert, und zwar von einem ganz normalen Crew-Konto aus. Über

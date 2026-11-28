@@ -18,6 +18,10 @@ public static class StoryProgress
         return index >= 0 && index < missions.Count - 1 ? missions[index + 1] : null;
     }
 
+    /// <summary>True when every mission in <paramref name="mission"/>'s act is completed, so its ending is unlocked.</summary>
+    public static bool IsActFinished(IReadOnlyList<IMission> missions, Func<string, bool> isCompleted, IMission mission) =>
+        missions.Where(m => m.Story.Act == mission.Story.Act).All(m => isCompleted(m.Slug));
+
     public static bool IsLocked(IReadOnlyList<IMission> missions, Func<string, bool> isCompleted, bool storyMode, IMission mission)
     {
         if (!storyMode || isCompleted(mission.Slug)) return false;

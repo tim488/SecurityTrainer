@@ -1,4 +1,5 @@
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 using Trainer.Web.Core.Simulation;
 
 namespace Trainer.Web.Missions.PathTraversal;
@@ -9,19 +10,23 @@ public sealed partial class PathTraversalMission
 {
     public Text Title => new("Jefferies Tube", "Jefferies-Röhre");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47329.2;
+
     public MissionStory Story => new(
         Act: 3,
         Order: 1,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47329.2. A message is circulating on every console aboard. It
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. A message is circulating on every console aboard. It
                 quotes my confidential evaluations of the senior staff, word for word. Mr. Worf is
                 "occasionally too direct". Commander Riker's is worse. Those evaluations exist only in
                 the restricted archive, which sits on the same system as the public mission reports. I
                 have asked Mr. Crusher to find out how Lore got from one into the other.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47329.2. Auf jeder Konsole an Bord kursiert eine Nachricht.
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Auf jeder Konsole an Bord kursiert eine Nachricht.
                 Sie zitiert Wort für Wort meine vertraulichen Beurteilungen der Führungsoffiziere. Mr. Worf sei
                 „gelegentlich zu direkt“. Bei Commander Riker steht Schlimmeres. Diese Beurteilungen gibt es
                 nur im gesperrten Archiv, und das liegt auf demselben System wie die öffentlichen

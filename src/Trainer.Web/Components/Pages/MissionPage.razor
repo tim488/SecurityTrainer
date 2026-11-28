@@ -83,7 +83,7 @@
             @* The briefing folds up once the flag is in, to keep the page short. *@
             <StoryPanel Speaker="@L("Captain's log", "Logbuch des Captains")" Text="@L(_mission.Story.Briefing)" Kind="briefing"
                         Collapsed="MissionProgress.FlagSubmitted" />
-            <MarkdownView Text="@L(_mission.ScenarioMarkdown)" />
+            <MarkdownView Text="@L(_mission.ScenarioMarkdown)" OnEndpoint="LoadEndpoint" />
             <HintList Slug="@_mission.Slug" Hints="_mission.Hints" />
             @if (_mission is IHasModeratorView moderator && _mission.Tools.Contains(MissionTool.ModeratorView))
             {
@@ -134,6 +134,8 @@
         request.Headers.TryGetValue("Authorization", out var value) && value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
             ? value["Bearer ".Length..]
             : "";
+
+    private void LoadEndpoint(MarkdownView.Endpoint endpoint) => _console?.LoadEndpoint(endpoint.Method, endpoint.Path);
 
     private void UseToken(string token) => _console?.SetHeader("Authorization", $"Bearer {token}");
 

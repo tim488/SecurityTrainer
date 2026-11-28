@@ -4,14 +4,14 @@
 {
     @if (Foldable || Collapsed)
     {
-        <details class="story story-@Kind" open="@(!Collapsed)">
+        <details id="@Id" class="story story-@Kind" open="@(!Collapsed)">
             <summary class="story-speaker">@(Speaker ?? L("Story", "Story"))</summary>
             <MarkdownView Text="@Text" />
         </details>
     }
     else
     {
-        <aside class="story story-@Kind">
+        <aside id="@Id" class="story story-@Kind">
             @if (!string.IsNullOrEmpty(Speaker))
             {
                 <div class="story-speaker">@Speaker</div>
@@ -22,6 +22,9 @@
 }
 
 @code {
+    /// <summary>Anchor for links such as <c>/#act-2</c>.</summary>
+    [Parameter] public string? Id { get; set; }
+
     [Parameter] public string? Speaker { get; set; }
     [Parameter] public string? Text { get; set; }
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.SharedState;
 
@@ -9,19 +10,23 @@ public sealed partial class SharedStateMission
 {
     public Text Title => new("Crossed Beams", "Gekreuzte Strahlen");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47330.5;
+
     public MissionStory Story => new(
         Act: 3,
         Order: 2,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47330.5. The replicators have developed a sense of humour.
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. The replicators have developed a sense of humour.
                 Counselor Troi ordered a chocolate sundae and received Mr. Worf's gagh. Mr. Worf did not
                 find it funny. Worse, Commander Riker reports that someone placed an order with his
                 command code, and it was not him. Since the refit, the replicator panel runs on a new
                 system. I have asked Mr. Crusher to find out what it is sharing, and with whom.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47330.5. Die Replikatoren haben Humor entwickelt. Counselor
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Die Replikatoren haben Humor entwickelt. Counselor
                 Troi hat einen Schokoladen-Eisbecher bestellt und Mr. Worfs Gagh bekommen. Mr. Worf fand das
                 nicht witzig. Schlimmer noch: Laut Commander Riker hat jemand mit seinem Kommandocode bestellt,
                 und er war es nicht. Seit dem Update läuft das Replikator-Panel auf einem neuen System. Ich

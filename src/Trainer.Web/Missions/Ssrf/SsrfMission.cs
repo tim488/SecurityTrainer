@@ -9,7 +9,9 @@ namespace Trainer.Web.Missions.Ssrf;
 /// <summary>
 /// 3.4 Server-side request forgery: <c>POST /link-preview { "url": ... }</c> fetches
 /// any URL from inside the ship's (simulated) network. The core's metadata service at
-/// <c>http://169.254.169.254/latest/credentials</c> returns credentials with the flag.
+/// <c>http://169.254.169.254/latest/credentials</c> returns credentials with the flag, and so
+/// does the path a real AWS instance uses, <c>/latest/meta-data/iam/security-credentials/core-role</c>.
+/// Every level lists the next one, so players who browse from <c>/latest/</c> find their way.
 /// The fake network also has an internal inventory host, a DNS alias for the metadata
 /// service and an open redirector, so the blocklist fix can be bypassed for real.
 /// </summary>
@@ -123,8 +125,13 @@ public sealed partial class SsrfMission(FlagService flags, DemoAuth auth) : IMis
             {
                 "" => FakeNetwork.Text("latest/"),
                 "/latest" => FakeNetwork.Text("meta-data/\ncredentials"),
-                "/latest/meta-data" => FakeNetwork.Text("instance-id: core-01\nlocal-hostname: core.enterprise.internal\nregion: alpha-quadrant-1"),
-                "/latest/credentials" => FakeNetwork.Json(credentials),
+                "/latest/meta-data" => FakeNetwork.Text("instance-id\nlocal-hostname\nregion\niam/"),
+                "/latest/meta-data/instance-id" => FakeNetwork.Text("core-01"),
+                "/latest/meta-data/local-hostname" => FakeNetwork.Text("core.enterprise.internal"),
+                "/latest/meta-data/region" => FakeNetwork.Text("alpha-quadrant-1"),
+                "/latest/meta-data/iam" => FakeNetwork.Text("security-credentials/"),
+                "/latest/meta-data/iam/security-credentials" => FakeNetwork.Text("core-role"),
+                "/latest/meta-data/iam/security-credentials/core-role" or "/latest/credentials" => FakeNetwork.Json(credentials),
                 _ => FakeNetwork.NotFound(),
             })
             .Alias("metadata.internal", "169.254.169.254")

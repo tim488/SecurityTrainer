@@ -1,5 +1,6 @@
 @inherits ProgressAwareComponent
 @inject RequestSender Sender
+@inject IJSRuntime JS
 
 <div class="console">
     <h3>@L("Request console", "Request-Konsole")</h3>
@@ -11,7 +12,7 @@
                     <option value="@m">@m</option>
                 }
             </select>
-            <input class="console-path" @bind="_path" aria-label="@L("Path", "Pfad")" spellcheck="false" />
+            <input class="console-path" @ref="_pathInput" @bind="_path" aria-label="@L("Path", "Pfad")" spellcheck="false" />
             <button type="submit" class="primary" disabled="@_sending">@(_sending ? L("Sending…", "Wird gesendet …") : L("Send", "Senden"))</button>
         </div>
         <label>
@@ -66,6 +67,8 @@
     private string _headers = "";
     private string _body = "";
     private bool _sending;
+    private ElementReference _pathInput;
+    private bool _focusPath;
 
     protected override void OnInitialized()
     {
@@ -80,6 +83,24 @@
         headers[name] = value;
         _headers = FormatHeaders(headers);
         StateHasChanged();
+    }
+
+    /// <summary>Puts an endpoint from the mission text into the editor; headers and body stay as they are.</summary>
+    public void LoadEndpoint(string method, string path)
+    {
+        _method = method;
+        _path = path;
+        _focusPath = true;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!_focusPath) return;
+        _focusPath = false;
+        try { await JS.InvokeVoidAsync("trainerConsole.focusPath", _pathInput); }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException) { }
     }
 
     private void LoadDefault() =>

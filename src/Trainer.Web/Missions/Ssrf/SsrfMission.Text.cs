@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 using Trainer.Web.Core.Simulation;
 
 namespace Trainer.Web.Missions.Ssrf;
@@ -12,19 +13,23 @@ public sealed partial class SsrfMission
 {
     public Text Title => new("Ping the Core", "Ein Ping an den Hauptcomputer");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47333.0;
+
     public MissionStory Story => new(
         Act: 3,
         Order: 4,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47333.0. A Ferengi trader, DaiMon Tarr, is offering to sell us our
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. A Ferengi trader, DaiMon Tarr, is offering to sell us our
                 own core access credentials. For a reasonable fee. He received them in a subspace message
                 signed by Lore. Those credentials are not stored on any console; only the core itself can
                 read them. I have asked Mr. Crusher to find out how Lore made the core hand them over. I
                 have asked Mr. Worf not to reply to the Ferengi.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47333.0. Ein ferengischer Händler, DaiMon Tarr, bietet uns unsere
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Ein ferengischer Händler, DaiMon Tarr, bietet uns unsere
                 eigenen Zugangsdaten zum Hauptcomputer an. Gegen eine angemessene Gebühr. Bekommen hat er sie in
                 einer Subraumnachricht, unterschrieben von Lore. Diese Zugangsdaten liegen auf keiner Konsole, nur
                 der Hauptcomputer selbst kann sie lesen. Ich habe Mr. Crusher gebeten herauszufinden, wie Lore den
@@ -102,7 +107,8 @@ public sealed partial class SsrfMission
     public Text ScenarioMarkdown => new(
         En: $"""
             Subspace messages show a preview for every link they contain. The ship's core fetches the
-            page and returns its title and the first few hundred characters.
+            page and returns its title and the first few hundred characters. It fetches the page itself,
+            from inside the ship's network, so it can reach hosts that are invisible from outside.
 
             | Endpoint | What it does |
             |---|---|
@@ -117,7 +123,8 @@ public sealed partial class SsrfMission
             """,
         De: $"""
             Subraumnachrichten zeigen für jeden Link eine Vorschau an. Dafür ruft der Hauptcomputer die Seite ab
-            und liefert ihren Titel und die ersten paar hundert Zeichen zurück.
+            und liefert ihren Titel und die ersten paar hundert Zeichen zurück. Er ruft die Seite selbst ab, aus
+            dem Netz des Schiffs heraus, und erreicht so auch Hosts, die von außen unsichtbar sind.
 
             | Endpunkt | Funktion |
             |---|---|

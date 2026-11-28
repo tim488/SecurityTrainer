@@ -21,7 +21,7 @@
 
 
 @* Every scene reached so far stays on the page. Only the newest one is open; the others are folded up. *@
-<StoryPanel Speaker="@L("Prologue", "Prolog")" Text="@L(Acts.OpeningScene)" Kind="epilogue"
+<StoryPanel Id="@OpeningKey" Speaker="@L("Prologue", "Prolog")" Text="@L(Acts.OpeningScene)" Kind="epilogue"
             Foldable="true" Collapsed="@(NewestScene != OpeningKey)" />
 
 @foreach (var group in Registry.Missions.GroupBy(m => m.Story.Act).OrderBy(g => g.Key))
@@ -80,7 +80,7 @@
         </div>
         @if (act is not null && done == group.Count())
         {
-            <StoryPanel Speaker="@L($"End of act {act.Number}", $"Ende des {act.Number}. Akts")" Text="@L(act.Ending)" Kind="epilogue"
+            <StoryPanel Id="@ActKey(act)" Speaker="@L($"End of act {act.Number}", $"Ende des {act.Number}. Akts")" Text="@L(act.Ending)" Kind="epilogue"
                         Foldable="true" Collapsed="@(NewestScene != ActKey(act))" />
         }
     </section>
@@ -88,7 +88,7 @@
 
 @if (Registry.Missions.Count > 0 && Completed == Registry.Missions.Count)
 {
-    <StoryPanel Speaker="Finale" Text="@L(Acts.Finale)" Kind="epilogue"
+    <StoryPanel Id="@FinaleKey" Speaker="Finale" Text="@L(Acts.Finale)" Kind="epilogue"
                 Foldable="true" Collapsed="@(NewestScene != FinaleKey)" />
 }
 

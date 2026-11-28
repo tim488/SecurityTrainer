@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.Jwt;
 
@@ -11,19 +12,23 @@ public sealed partial class JwtMission
 {
     public Text Title => new("Forged Clearance", "Gefälschte Freigabe");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47331.8;
+
     public MissionStory Story => new(
         Act: 3,
         Order: 3,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47331.8. At 0412 hours an Admiral Lore logged into the bridge
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. At 0412 hours an Admiral Lore logged into the bridge
                 console with full clearance and tried to take the helm. Starfleet has no Admiral Lore.
                 The console checks a clearance badge, a signed token every officer receives at login.
                 Lore's badge was accepted without question. I have asked Mr. Crusher to find out what
                 exactly the console is checking.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47331.8. Um 4:12 Uhr hat sich ein Admiral Lore mit voller
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Um 4:12 Uhr hat sich ein Admiral Lore mit voller
                 Freigabe an der Brückenkonsole angemeldet und versucht, das Steuer zu übernehmen. Einen Admiral
                 Lore gibt es in der Sternenflotte nicht. Die Konsole prüft einen Freigabe-Ausweis, ein signiertes
                 Token, das jeder Offizier bei der Anmeldung bekommt. Lores Ausweis wurde ohne Rückfrage

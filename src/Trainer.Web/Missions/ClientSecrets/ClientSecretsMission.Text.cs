@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.ClientSecrets;
 
@@ -9,19 +10,23 @@ public sealed partial class ClientSecretsMission
 {
     public Text Title => new("Open Frequency", "Offene Frequenz");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47326.0;
+
     public MissionStory Story => new(
         Act: 2,
         Order: 2,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47326.0. Starbase 74 has sent us a bill: four hundred isolinear
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. Starbase 74 has sent us a bill: four hundred isolinear
                 processor cores, two shuttle engines and a case of Saurian brandy, all ordered by the
                 Enterprise in the last ten hours. The quartermaster ordered none of it. The orders were
                 signed with our own supply key, which only the quartermaster's new requisition app
                 should know. I have asked Mr. Crusher to find out who else knows it.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47326.0. Sternenbasis 74 hat uns eine Rechnung geschickt:
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Sternenbasis 74 hat uns eine Rechnung geschickt:
                 vierhundert isolineare Prozessorkerne, zwei Shuttle-Triebwerke und eine Kiste saurianischer
                 Brandy, alles in den letzten zehn Stunden von der Enterprise bestellt. Der Quartiermeister hat
                 nichts davon bestellt. Unterschrieben wurden die Bestellungen mit unserem eigenen Schlüssel

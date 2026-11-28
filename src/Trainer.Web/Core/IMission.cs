@@ -40,7 +40,9 @@ public enum Difficulty
     Hard,
 }
 
-public record MissionStory(int Act, int Order, Text Briefing, Text CallingCard, Text Debrief);
+/// <param name="LogStardate">The stardate of the captain's log in <paramref name="Briefing"/>, as written in the story.
+/// Shown through <see cref="Story.Stardate.Story(double)"/>, which moves it to the current stardate.</param>
+public record MissionStory(int Act, int Order, double LogStardate, Text Briefing, Text CallingCard, Text Debrief);
 
 /// <param name="Code">The snippet; code is not translated.</param>
 /// <param name="BarclayLine">Barclay suggesting this option; every option has one, so it gives nothing away.</param>

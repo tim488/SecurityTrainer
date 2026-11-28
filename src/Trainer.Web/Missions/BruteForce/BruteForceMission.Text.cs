@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.BruteForce;
 
@@ -9,20 +10,24 @@ public sealed partial class BruteForceMission
 {
     public Text Title => new("Four-Digit Airlock", "Vierstellige Luftschleuse");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47326.8;
+
     public MissionStory Story => new(
         Act: 2,
         Order: 3,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47326.8. Commander Riker's access code has been changed
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. Commander Riker's access code has been changed
                 without his knowledge. He never touched his communicator; nobody did. The ship's
                 password reset system sent a four-digit confirmation code, and someone confirmed
                 it before the Commander even saw the message. The code has only ten thousand
                 possible values and the system does not limit how often you may guess. I have asked
                 Mr. Crusher to find out how quickly that code can be found.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47326.8. Commander Rikers Zugangscode wurde ohne
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Commander Rikers Zugangscode wurde ohne
                 sein Wissen geändert. Er hat sein Kommunikationsgerät nicht angerührt, und sonst
                 hat es auch niemand getan. Das Passwort-Reset-System des Schiffs hat einen
                 vierstelligen Bestätigungscode verschickt, und jemand hat ihn bestätigt, bevor der

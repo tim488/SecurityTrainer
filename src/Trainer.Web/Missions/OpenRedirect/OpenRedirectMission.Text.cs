@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.OpenRedirect;
 
@@ -11,19 +12,23 @@ public sealed partial class OpenRedirectMission
 {
     public Text Title => new("Wrong Coordinates", "Falsche Koordinaten");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47327.9;
+
     public MissionStory Story => new(
         Act: 2,
         Order: 4,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47327.9. This morning Commander Riker received a message from
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. This morning Commander Riker received a message from
                 Starfleet Support asking him to log in again after the refit. He clicked the link,
                 logged in on our own login page and thought no more of it. An hour later his account
                 opened the shuttle bay doors on deck 13. The Commander was in the gym at the time. I
                 have asked Mr. Crusher to find out where that link really led.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47327.9. Commander Riker hat heute Morgen eine Nachricht vom
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Commander Riker hat heute Morgen eine Nachricht vom
                 Sternenflotten-Support bekommen: Er möge sich nach dem Software-Update bitte neu anmelden. Er
                 hat auf den Link geklickt, sich auf unserer eigenen Anmeldeseite angemeldet und nicht weiter
                 darüber nachgedacht. Eine Stunde später hat sein Konto die Tore des Shuttlehangars auf Deck 13

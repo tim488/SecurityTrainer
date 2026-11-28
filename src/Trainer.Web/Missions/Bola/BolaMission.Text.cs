@@ -1,4 +1,5 @@
 using Trainer.Web.Core;
+using Trainer.Web.Core.Story;
 
 namespace Trainer.Web.Missions.Bola;
 
@@ -8,20 +9,24 @@ public sealed partial class BolaMission
 {
     public Text Title => new("Someone Else's Personal Log", "Ein fremdes Logbuch");
 
+    /// <summary>When the captain's log in the briefing was written, in story time.</summary>
+    private const double LogStardate = 47321.4;
+
     public MissionStory Story => new(
         Act: 1,
         Order: 1,
+        LogStardate: LogStardate,
         Briefing: new(
-            En: """
-                Captain's log, stardate 47321.4. One hour after the refit, an unidentified
+            En: $"""
+                Captain's log, stardate {Stardate.Story(LogStardate)}. One hour after the refit, an unidentified
                 signature appeared in the computer core. Now an ensign reports that she can
                 open personal logs that are not her own. Personal logs are private by
                 regulation. If an ensign can read them, so can whatever is hiding in the
                 core. I have asked Mr. Crusher to confirm the report from his own account,
                 before Commander Riker hears of it. Quietly.
                 """,
-            De: """
-                Logbuch des Captains, Sternzeit 47321.4. Eine Stunde nach dem Software-Update ist im
+            De: $"""
+                Logbuch des Captains, Sternzeit {Stardate.Story(LogStardate)}. Eine Stunde nach dem Software-Update ist im
                 Bordcomputer eine unbekannte Signatur aufgetaucht. Jetzt meldet eine junge Offizierin, dass
                 sie fremde persönliche Logbücher lesen kann. Die sind laut Vorschrift eigentlich
                 vertraulich. Was sie lesen kann, kann auch der Eindringling lesen. Ich habe Mr. Crusher
@@ -84,6 +89,8 @@ public sealed partial class BolaMission
             | `GET /api/missions/bola/logs` | Lists the logs of the logged-in user |
             | `GET /api/missions/bola/logs/{"{id}"}` | Returns one log with its full notes |
 
+            **Tip:** click an endpoint to load it into the request console below.
+
             You are logged in as `wesley`; your bearer token is already in the request console.
 
             The endpoint that returns a single log looks like this:
@@ -101,6 +108,8 @@ public sealed partial class BolaMission
             |---|---|
             | `GET /api/missions/bola/logs` | Listet deine Logbücher auf |
             | `GET /api/missions/bola/logs/{"{id}"}` | Gibt ein Logbuch samt Notizen zurück |
+
+            **Tipp:** Klick auf einen Endpunkt, dann steht er unten in der Request-Konsole.
 
             Du bist als `wesley` angemeldet, dein Token steht schon in der Request-Konsole.
 

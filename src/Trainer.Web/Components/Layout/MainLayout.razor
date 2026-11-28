@@ -1,6 +1,8 @@
 @inherits LayoutComponentBase
+@using Trainer.Web.Core.Story
 @implements IDisposable
 @inject ProgressStore Progress
+@inject MissionRegistry Registry
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
@@ -28,7 +30,7 @@
     <nav class="frame-side" aria-label="@L("Main", "Hauptnavigation")">
         <a href="/" class="side-block side-orange"><span class="side-label">@L("Missions", "Missionen")</span></a>
         <div class="side-block side-peach" aria-hidden="true"></div>
-        <div class="side-block side-lilac side-tall"><span class="side-label">@L("Stardate", "Sternzeit")</span><span class="side-label stardate">@Trainer.Web.Core.Story.Stardate.Format(DateTime.Now)</span></div>
+        <div class="side-block side-lilac side-tall" title="@StardateTooltip"><span class="side-label">@L("Stardate", "Sternzeit")</span><span class="side-label stardate">@StoryStardate</span></div>
         @* Decoration: the ship and its registry number. *@
         <div class="side-block side-sky side-fill" aria-hidden="true"><span class="side-label">USS Enterprise</span><span class="side-no">NCC-1701-D</span></div>
     </nav>
@@ -52,9 +54,42 @@
 
     private string L(string en, string de) => Lang == Language.De ? de : en;
 
+    private bool IsCompleted(string slug) => Progress.Get(slug).IsCompleted;
+
+    /// <summary>
+    /// Story time, not the clock: a mission page shows the stardate of its captain's log, every other
+    /// page (and a locked mission) the stardate of the next mission to play, or of the last one when all are done.
+    /// </summary>
+    private string StoryStardate
+    {
+        get
+        {
+            var missions = Registry.Missions;
+            var slug = _path.StartsWith("missions/", StringComparison.OrdinalIgnoreCase) ? _path["missions/".Length..] : null;
+            var current = missions.FirstOrDefault(m => string.Equals(m.Slug, slug, StringComparison.OrdinalIgnoreCase));
+            if (current is null || StoryProgress.IsLocked(missions, IsCompleted, Progress.Settings.StoryMode, current))
+                current = StoryProgress.Next(missions, IsCompleted) ?? missions[^1];
+            return Stardate.Story(current.Story.LogStardate);
+        }
+    }
+
+    /// <summary>How the stardate is worked out, and why the story's stardates don't follow the clock exactly.</summary>
+    private string StardateTooltip => L(
+        $"""
+        Stardate = 1000 units per year. The year is moved into the 24th century (2026 becomes 2370, stardate 47000.0), and the decimals are the part of the year that has passed. One unit is about 8.8 hours. Right now it is stardate {Stardate.Format(DateTime.Now)}.
+
+        The story is moved to today: the first captain's log takes the stardate at which the trainer started, and the later logs keep their distance to it. Here you see the stardate of the mission you are on (on the overview: the next one), so it matches its captain's log.
+        """,
+        $"""
+        Sternzeit = 1000 Einheiten pro Jahr. Das Jahr wird ins 24. Jahrhundert verschoben (2026 wird zu 2370, Sternzeit 47000.0), die Nachkommastellen sind der Teil des Jahres, der schon vergangen ist. Eine Einheit sind etwa 8,8 Stunden. Gerade ist Sternzeit {Stardate.Format(DateTime.Now)}.
+
+        Die Geschichte wird auf heute verschoben: Das erste Logbuch des Captains bekommt die Sternzeit, zu der der Trainer gestartet wurde, und die späteren behalten ihren Abstand dazu. Hier steht die Sternzeit der Mission, bei der du gerade bist (in der Übersicht: der nächsten), passend zu ihrem Logbuch.
+        """);
+
     private ElementReference _content;
     private string _path = "";
     private bool _scrollToTop;
+    private string? _scrollTarget;
 
     protected override void OnInitialized()
     {
@@ -65,13 +100,15 @@
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
-    // Only a new page starts at the top; a changed query or #fragment keeps its place.
+    // Only a new page starts at the top, or at its #fragment (the end of an act on the overview);
+    // a changed query or #fragment on the same page keeps its place.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         var path = Navigation.ToBaseRelativePath(e.Location).Split('#', '?')[0];
         if (path == _path) return;
         _path = path;
         _scrollToTop = true;
+        _scrollTarget = e.Location.Split('#') is [_, var fragment, ..] && fragment.Length > 0 ? fragment : null;
         _ = InvokeAsync(StateHasChanged);
     }
 
@@ -79,7 +116,7 @@
     {
         if (!_scrollToTop) return;
         _scrollToTop = false;
-        try { await JS.InvokeVoidAsync("trainerLayout.scrollTop", _content); }
+        try { await JS.InvokeVoidAsync("trainerLayout.scrollTop", _content, _scrollTarget); }
         catch (JSDisconnectedException) { }
     }
 
